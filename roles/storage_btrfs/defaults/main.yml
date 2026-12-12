@@ -28,12 +28,14 @@ storage_btrfs_crypttab_options: discard
 # primary data mount
 storage_btrfs_subvolume: data
 storage_btrfs_mountpoint: "{{ primary_user_home }}/data"
+# GLib treats Btrfs subvolume mounts as internal, so explicitly allow desktop trash.
 storage_btrfs_mount_options: >-
   {{
     [
       'subvol=' ~ (storage_btrfs_data_subvolume_final | default(storage_btrfs_subvolume)),
       'compress=zstd:3',
       'relatime',
+      'x-gvfs-trash',
     ] | join(',')
   }}
 
