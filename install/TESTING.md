@@ -241,19 +241,13 @@ integration settings. No account login or real sync configuration is required:
 
 ```bash
 ansible-playbook -i inventory/vm.yml --limit fedora-kde-test -K --tags sync_tools \
-  -e '{"sync_tools_state":"present","sync_tools_mega_state":"present","sync_tools_insync_state":"present"}' \
+  -e '{"sync_tools_state":"present","sync_tools_insync_state":"present"}' \
   local.yml
 ```
 
-Check package and metadata signatures remain enabled, the repository URLs use
+Check package and metadata signatures remain enabled, the Insync repository URL uses
 the guest's Fedora release, and every configured package installs. Include this
 profile before and after the separate in-place upgrade to test URL regeneration.
-
-MEGA's RPM scripts recreate `/etc/yum.repos.d/megasync.repo` on every package
-installation or update. The role disables that duplicate `MEGAsync` repository
-through `/etc/dnf/repos.override.d/90-workstations-mega.repo`; the managed `mega`
-repository remains enabled. Check the effective repository list after package
-updates, not just the contents of `mega.repo`.
 
 Insync's RPM install script only recognizes an existing repository
 by searching for `http://yum.insync.io/`. It otherwise overwrites our HTTPS
@@ -365,11 +359,10 @@ an old-release GRUB label at that stage is expected. Verify `/etc/os-release`
 and the running kernel after the final reboot.
 
 Do not add `--allowerasing` automatically. Resolve or explicitly review package
-removals. MEGA and Insync intentionally use URLs rendered from Ansible's
-`distribution_major_version` fact. They retain the old release during the DNF
-transaction. If these repositories cause conflicts, retry the download with
-`--disable-repo=mega --disable-repo=insync`; these options apply to that command
-without persistently disabling the repositories. Review the resulting package
+removals. Ansible renders the Insync URL from its `distribution_major_version`
+fact, so the URL retains the old release during the DNF transaction. If Insync
+causes conflicts, retry the download with `--disable-repo=insync`. This disables
+the repository for that command only. Review the resulting package
 transaction. Consult the
 [DNF5 upgrade instructions](https://dnf5.readthedocs.io/en/latest/commands/system-upgrade.8.html)
 and the target release's supported upgrade paths for future releases.
@@ -394,7 +387,7 @@ checks succeeded in the preceding download/test stage
 ([upstream explanation](https://github.com/rpm-software-management/dnf5/issues/2206)).
 Retain that log and keep signature checks enabled.
 
-On machines with MEGA or Insync enabled, rerun the sync tools role after the
+On machines with Insync enabled, rerun the sync tools role after the
 first boot into the new release. For example, from the control machine:
 
 ```bash
@@ -402,10 +395,9 @@ first boot into the new release. For example, from the control machine:
 ```
 
 Replace `HOSTNAME` with the upgraded workstation's inventory name. Ansible will
-gather the new Fedora version and rewrite both repository URLs. Then refresh
-and upgrade the enabled sync packages on that machine. The default VM profile
-disables these integrations, so testing this step requires a profile with them
-enabled.
+gather the new Fedora version and rewrite the Insync repository URL. Then refresh
+and upgrade the sync packages on that machine. The default VM profile disables
+Insync, so enable it for this test.
 
 ## Desktop and hardware checks
 
