@@ -4,6 +4,18 @@
   become: true
   tags: [phase1, phase2]
   block:
+    - name: Verify the local hostname before provisioning host-specific subvolumes
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['hostname'] == inventory_hostname
+        fail_msg: >-
+          Refusing to configure storage for {{ inventory_hostname }} on
+          {{ ansible_facts['hostname'] }}. Check the inventory and --limit.
+        quiet: true
+      when:
+        - ansible_connection in ['local', 'ansible.builtin.local']
+        - storage_btrfs_extra_nested_subvolumes | length > 0
+
     - name: Ensure Fedora installer storage facts exist
       ansible.builtin.stat:
         path: "{{ storage_btrfs_facts_file }}"
@@ -210,7 +222,7 @@
       ansible.builtin.stat:
         path: "{{ item.path }}"
       register: storage_btrfs_nested_stat
-      loop: "{{ storage_btrfs_nested_subvolumes }}"
+      loop: "{{ storage_btrfs_nested_subvolumes + storage_btrfs_extra_nested_subvolumes }}"
       loop_control:
         label: "{{ item.path }}"
 
@@ -245,7 +257,7 @@
         owner: "{{ primary_user }}"
         group: "{{ primary_user }}"
         mode: "0700"
-      loop: "{{ storage_btrfs_nested_subvolumes }}"
+      loop: "{{ storage_btrfs_nested_subvolumes + storage_btrfs_extra_nested_subvolumes }}"
       loop_control:
         label: "{{ item.path }}"
 

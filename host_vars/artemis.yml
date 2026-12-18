@@ -19,6 +19,9 @@ virtualization_incus_state: present
 
 # filesystems
 backup_btrbk_state: present
+storage_btrfs_extra_nested_subvolumes:
+  - path: "{{ storage_btrfs_mountpoint }}/windows"
+    subvolume: "/{{ storage_btrfs_data_subvolume_final | default(storage_btrfs_subvolume) }}/windows"
 
 base_extra_packages:
   - unrar
