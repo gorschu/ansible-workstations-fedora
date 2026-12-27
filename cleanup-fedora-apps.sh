@@ -44,3 +44,10 @@ cleanup chatgpt chatgpt "Codex Linux Repository" \
 
 cleanup code code "Microsoft (Release signing)" \
   /etc/yum.repos.d/vscode.repo /etc/yum.repos.d/vscode.repo.rpmsave /etc/default/code
+
+# The GitHub Copilot app is retired without a Nix replacement. It was installed
+# from a downloaded RPM, so there is no repository or signing key to remove.
+if rpm -q github &>/dev/null; then
+  echo "==> Cleaning up github (GitHub Copilot app)"
+  sudo dnf remove github
+fi
