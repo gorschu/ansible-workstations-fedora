@@ -18,10 +18,6 @@
   ansible.builtin.import_tasks: vscode.yml
   tags: [vscode]
 
-- name: Configure Google Chrome
-  ansible.builtin.import_tasks: chrome.yml
-  tags: [chrome]
-
 - name: Configure AI desktop applications
   ansible.builtin.import_tasks: ai.yml
   tags: [ai]

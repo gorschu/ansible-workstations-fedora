@@ -13,17 +13,12 @@ desktop_support_applications:
   - wl-clipboard
 
 desktop_vscode_state: present
-desktop_chrome_state: present
 desktop_chatgpt_state: present
 desktop_github_copilot_state: present
 
 desktop_vscode_package: code
 desktop_vscode_repo_key: https://packages.microsoft.com/keys/microsoft.asc
 desktop_vscode_repo_baseurl: https://packages.microsoft.com/yumrepos/vscode
-
-desktop_chrome_package: google-chrome-stable
-desktop_chrome_repo_key: https://dl.google.com/linux/linux_signing_key.pub
-desktop_chrome_repo_baseurl: https://dl.google.com/linux/chrome/rpm/stable/x86_64
 
 desktop_chatgpt_package: chatgpt
 desktop_chatgpt_rpm_urls:
