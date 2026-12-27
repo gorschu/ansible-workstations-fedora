@@ -13,17 +13,11 @@ desktop_support_applications:
   - wl-clipboard
 
 desktop_vscode_state: present
-desktop_chatgpt_state: present
 desktop_github_copilot_state: present
 
 desktop_vscode_package: code
 desktop_vscode_repo_key: https://packages.microsoft.com/keys/microsoft.asc
 desktop_vscode_repo_baseurl: https://packages.microsoft.com/yumrepos/vscode
-
-desktop_chatgpt_package: chatgpt
-desktop_chatgpt_rpm_urls:
-  x86_64: https://persistent.oaistatic.com/codex-app-prod/linux/rpm/latest/chatgpt.x86_64.rpm
-  aarch64: https://persistent.oaistatic.com/codex-app-prod/linux/rpm/latest/chatgpt.aarch64.rpm
 
 desktop_github_copilot_package: github
 desktop_github_copilot_release_api_url: https://api.github.com/repos/github/app/releases/latest

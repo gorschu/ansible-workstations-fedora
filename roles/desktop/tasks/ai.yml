@@ -1,10 +1,6 @@
 ---
 # AI desktop applications
 
-- name: Configure ChatGPT
-  ansible.builtin.import_tasks: chatgpt.yml
-  tags: [chatgpt]
-
 - name: Configure GitHub Copilot app
   ansible.builtin.import_tasks: github_copilot.yml
   tags: [github_copilot, copilot]
