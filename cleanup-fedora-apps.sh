@@ -38,3 +38,6 @@ cleanup claude-desktop claude-desktop-extra "Claude Desktop Linux" \
 
 cleanup google-chrome-stable google-chrome-stable "Google Inc. (Linux Packages" \
   /etc/yum.repos.d/google-chrome.repo /etc/yum.repos.d/google-chrome.repo.rpmsave /etc/default/google-chrome
+
+cleanup chatgpt chatgpt "Codex Linux Repository" \
+  /etc/yum.repos.d/chatgpt.repo /etc/yum.repos.d/chatgpt.repo.rpmsave /etc/default/chatgpt
