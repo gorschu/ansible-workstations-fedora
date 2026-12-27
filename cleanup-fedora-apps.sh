@@ -41,3 +41,6 @@ cleanup google-chrome-stable google-chrome-stable "Google Inc. (Linux Packages" 
 
 cleanup chatgpt chatgpt "Codex Linux Repository" \
   /etc/yum.repos.d/chatgpt.repo /etc/yum.repos.d/chatgpt.repo.rpmsave /etc/default/chatgpt
+
+cleanup code code "Microsoft (Release signing)" \
+  /etc/yum.repos.d/vscode.repo /etc/yum.repos.d/vscode.repo.rpmsave /etc/default/code
