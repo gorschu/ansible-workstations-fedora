@@ -22,10 +22,6 @@
   ansible.builtin.import_tasks: chrome.yml
   tags: [chrome]
 
-- name: Configure Vivaldi
-  ansible.builtin.import_tasks: vivaldi.yml
-  tags: [vivaldi]
-
 - name: Configure AI desktop applications
   ansible.builtin.import_tasks: ai.yml
   tags: [ai]
