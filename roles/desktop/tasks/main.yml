@@ -14,10 +14,6 @@
         name: "{{ desktop_support_applications }}"
         state: present
 
-- name: Configure VS Code
-  ansible.builtin.import_tasks: vscode.yml
-  tags: [vscode]
-
 - name: Configure AI desktop applications
   ansible.builtin.import_tasks: ai.yml
   tags: [ai]

@@ -12,12 +12,7 @@ desktop_support_applications:
   - mythes-de
   - wl-clipboard
 
-desktop_vscode_state: present
 desktop_github_copilot_state: present
-
-desktop_vscode_package: code
-desktop_vscode_repo_key: https://packages.microsoft.com/keys/microsoft.asc
-desktop_vscode_repo_baseurl: https://packages.microsoft.com/yumrepos/vscode
 
 desktop_github_copilot_package: github
 desktop_github_copilot_release_api_url: https://api.github.com/repos/github/app/releases/latest
