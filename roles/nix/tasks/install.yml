@@ -1,0 +1,40 @@
+---
+- name: Check for determinate-nixd
+  ansible.builtin.stat:
+    path: /usr/local/bin/determinate-nixd
+  register: nix_nixd
+
+- name: Run the Determinate Nix installer
+  when: not nix_nixd.stat.exists
+  block:
+    - name: Create a temporary installer directory
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: nix-installer
+      register: nix_installer_temp_dir
+
+    - name: Download the checksum-verified installer
+      ansible.builtin.get_url:
+        url: "{{ nix_installer_url }}"
+        dest: "{{ nix_installer_temp_dir.path }}/nix-installer"
+        checksum: "{{ nix_installer_checksum }}"
+        mode: "0755"
+
+    - name: Install Determinate Nix with the installer
+      ansible.builtin.command:
+        argv:
+          - "{{ nix_installer_temp_dir.path }}/nix-installer"
+          - install
+          - linux
+          - --determinate
+          - --no-confirm
+        creates: /usr/local/bin/determinate-nixd
+      environment:
+        # Empty disables the installer's telemetry.
+        NIX_INSTALLER_DIAGNOSTIC_ENDPOINT: ""
+  always:
+    - name: Remove the temporary installer directory
+      when: nix_installer_temp_dir.path is defined
+      ansible.builtin.file:
+        path: "{{ nix_installer_temp_dir.path }}"
+        state: absent

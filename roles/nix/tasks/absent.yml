@@ -1,13 +1,20 @@
 ---
-- name: Stop and disable the Nix daemon
-  ansible.builtin.systemd_service:
-    name: "{{ item }}"
-    enabled: false
-    state: stopped
-  loop:
-    - nix-daemon.socket
-    - nix-daemon.service
-  failed_when: false
+- name: Check for the Determinate Nix uninstaller
+  ansible.builtin.stat:
+    path: "{{ nix_mountpoint }}/nix-installer"
+  register: nix_uninstaller
+
+# Also empties the store, but leaves the mount itself in place.
+- name: Uninstall Determinate Nix
+  ansible.builtin.command:
+    argv:
+      - "{{ nix_mountpoint }}/nix-installer"
+      - uninstall
+      - --no-confirm
+  environment:
+    NIX_INSTALLER_DIAGNOSTIC_ENDPOINT: ""
+  changed_when: true
+  when: nix_uninstaller.stat.exists
 
 # Created by Home Manager's non-nixos-gpu-setup.
 - name: Remove the GPU driver link and its configuration
@@ -17,18 +24,6 @@
   loop:
     - /etc/tmpfiles.d/non-nixos-gpu.conf
     - /run/opengl-driver
-
-- name: Remove Fedora Nix packages
-  ansible.builtin.dnf:
-    name:
-      - nix
-      - nix-core
-      - nix-daemon
-      - nix-filesystem
-      - nix-legacy
-      - nix-libs
-      - nix-system
-    state: absent
 
 # The subvolume itself is left alone, like the Homebrew one.
 - name: Stop and disable the Nix mount
