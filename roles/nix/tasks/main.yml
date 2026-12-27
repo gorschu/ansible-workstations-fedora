@@ -1,0 +1,43 @@
+---
+- name: Validate Nix configuration
+  ansible.builtin.assert:
+    that:
+      - nix_state in ["present", "absent"]
+    quiet: true
+
+- name: Install Nix
+  when: nix_state == "present"
+  become: true
+  block:
+    - name: Mount the Nix store
+      ansible.builtin.import_tasks: storage.yml
+
+    - name: Install Fedora Nix packages
+      ansible.builtin.dnf:
+        name: "{{ nix_packages }}"
+        state: present
+
+    - name: Configure binary caches
+      ansible.builtin.blockinfile:
+        path: /etc/nix/nix.conf
+        marker: "# {mark} ANSIBLE MANAGED BINARY CACHES"
+        block: |
+          extra-substituters = {{ nix_extra_substituters | join(' ') }}
+          extra-trusted-public-keys = {{ nix_extra_trusted_public_keys | join(' ') }}
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Nix.restart_daemon
+
+    # Use the service, not nix-daemon.socket: SELinux stops systemd from creating
+    # the socket. https://bugzilla.redhat.com/show_bug.cgi?id=2525943
+    - name: Enable and start the Nix daemon
+      ansible.builtin.systemd_service:
+        name: nix-daemon.service
+        enabled: true
+        state: started
+
+- name: Remove Nix
+  when: nix_state == "absent"
+  become: true
+  ansible.builtin.import_tasks: absent.yml

@@ -1,0 +1,57 @@
+---
+- name: Refresh mount facts
+  ansible.builtin.setup:
+    gather_subset:
+      - "!all"
+      - "!min"
+      - hardware
+
+- name: Fail if the data disk is not mounted
+  ansible.builtin.fail:
+    msg: >-
+      {{ nix_data_top_mountpoint }} is not mounted. Run phase2 storage first so
+      the Nix store lands on the data disk, not the root filesystem.
+  when: nix_data_top_mountpoint not in (ansible_facts.mounts | map(attribute='mount') | list)
+
+- name: Ensure Nix subvolume exists
+  community.general.btrfs_subvolume:
+    name: "{{ nix_subvolume }}"
+    filesystem_uuid: "{{ nix_data_top_mountpoint | uuid_for_mount(ansible_facts['mounts']) }}"
+    state: present
+
+- name: Ensure unmounted Nix mount point exists
+  ansible.builtin.file:
+    path: "{{ nix_mountpoint }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: nix_mountpoint not in (ansible_facts.mounts | map(attribute='mount') | list)
+
+- name: Deploy Nix mount unit
+  ansible.builtin.template:
+    src: nix.mount.j2
+    dest: /etc/systemd/system/nix.mount
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Nix.reload_systemd
+
+- name: Flush handlers to reload systemd
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start Nix mount
+  ansible.builtin.systemd_service:
+    name: nix.mount
+    enabled: true
+    state: started
+
+# A new subvolume does not carry the label Fedora's policy expects for /nix.
+- name: Restore the SELinux label of the Nix mount
+  ansible.builtin.command:
+    argv:
+      - restorecon
+      - -v
+      - "{{ nix_mountpoint }}"
+  register: nix_restorecon
+  changed_when: nix_restorecon.stdout | length > 0

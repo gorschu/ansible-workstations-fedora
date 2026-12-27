@@ -1,0 +1,22 @@
+---
+# Fedora's own Nix packages. Opt in per host; user packages are declared in the
+# Home Manager flake in chezmoi.
+nix_state: absent
+
+nix_packages:
+  - nix
+  - nix-daemon
+
+# The store lives in its own subvolume on the data disk, like Homebrew: kept
+# across reinstalls and outside the data snapshots.
+nix_mountpoint: /nix
+nix_data_top_mountpoint: /mnt/btrfs_data
+nix_subvolume: nix
+nix_mount_options: "subvol={{ nix_subvolume }},compress=zstd:3,relatime"
+
+# Configured system-wide so that no user has to be in trusted-users, which is
+# equivalent to root access.
+nix_extra_substituters:
+  - https://cache.numtide.com
+nix_extra_trusted_public_keys:
+  - niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=
