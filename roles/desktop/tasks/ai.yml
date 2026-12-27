@@ -1,6 +1,0 @@
----
-# AI desktop applications
-
-- name: Configure GitHub Copilot app
-  ansible.builtin.import_tasks: github_copilot.yml
-  tags: [github_copilot, copilot]
