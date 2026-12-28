@@ -1,6 +1,3 @@
-# linuxbrew
-/home/linuxbrew/
-
 # Cloud mounts
 Cloud
 

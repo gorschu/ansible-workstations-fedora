@@ -7,7 +7,7 @@ partition 9 separately. A successful upgrade does not validate the installer.
 Prefer in-place upgrades for working machines. Reinstall when intentionally
 rebuilding a machine or changing its storage layout. The Kickstart recreates
 EFI, `/boot`, root, `/home`, and swap. It preserves only partition 9, including
-its data and Homebrew subvolumes. Backups of `/home` and `/etc` are still needed.
+its data and Nix subvolumes. Backups of `/home` and `/etc` are still needed.
 
 Commands are run from the repository root on the host unless marked **guest**.
 Use only the disposable `fedora-kde-test` inventory for VM provisioning.
@@ -203,7 +203,7 @@ ansible-playbook -i inventory/vm.yml --limit fedora-kde-test -K \
 
 The second command deliberately tests storage mounting without the other
 phase2 integrations. In the guest, check `findmnt /home/gorschu/data`,
-`findmnt /home/linuxbrew`, `swapon --show`, `cat /proc/cmdline`, and
+`findmnt /nix`, `swapon --show`, `cat /proc/cmdline`, and
 `systemctl --failed`. Root, swap and data must unlock after reboot; data must
 mount from partition 9; zswap must be enabled and zram disabled.
 

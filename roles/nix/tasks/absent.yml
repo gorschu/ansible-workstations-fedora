@@ -25,7 +25,7 @@
     - /etc/tmpfiles.d/non-nixos-gpu.conf
     - /run/opengl-driver
 
-# The subvolume itself is left alone, like the Homebrew one.
+# The subvolume itself is left alone.
 - name: Stop and disable the Nix mount
   ansible.builtin.systemd_service:
     name: nix.mount

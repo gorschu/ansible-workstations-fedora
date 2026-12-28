@@ -194,12 +194,6 @@
         filesystem_uuid: "{{ storage_btrfs_root_btrfs_uuid }}"
         state: present
 
-    - name: Ensure Homebrew subvolume exists
-      community.general.btrfs_subvolume:
-        name: "{{ storage_btrfs_homebrew_subvolume }}"
-        filesystem_uuid: "{{ storage_btrfs_top_mountpoint | uuid_for_mount(ansible_facts['mounts']) }}"
-        state: present
-
     - name: Ensure primary data root ownership and mode
       ansible.builtin.file:
         path: "{{ storage_btrfs_mountpoint }}"
@@ -293,26 +287,10 @@
         group: "{{ primary_user }}"
         mode: "0700"
 
-    - name: Ensure unmounted Homebrew mount point exists
-      ansible.builtin.file:
-        path: "{{ storage_btrfs_homebrew_mountpoint }}"
-        state: directory
-        owner: root
-        group: root
-        mode: "0755"
-      when: storage_btrfs_homebrew_mountpoint not in (ansible_facts.mounts | map(attribute='mount') | list)
-
     - name: Deploy ~/.scratch mount unit
       ansible.builtin.template:
         src: home-primary-user-.scratch.mount.j2
         dest: "/etc/systemd/system/home-{{ primary_user }}-.scratch.mount"
-        mode: "0644"
-      notify: Storage_btrfs.reload_systemd
-
-    - name: Deploy Homebrew mount unit
-      ansible.builtin.template:
-        src: home-linuxbrew.mount.j2
-        dest: /etc/systemd/system/home-linuxbrew.mount
         mode: "0644"
       notify: Storage_btrfs.reload_systemd
 
@@ -322,12 +300,6 @@
     - name: Enable and start ~/.scratch mount
       ansible.builtin.systemd_service:
         name: "home-{{ primary_user }}-.scratch.mount"
-        enabled: true
-        state: started
-
-    - name: Enable and start Homebrew mount
-      ansible.builtin.systemd_service:
-        name: home-linuxbrew.mount
         enabled: true
         state: started
 
@@ -350,7 +322,6 @@
         enabled: false
         state: stopped
       loop:
-        - home-linuxbrew.mount
         - "home-{{ primary_user }}-.scratch.mount"
         - "home-{{ primary_user }}-.var.mount"
         - "home-{{ primary_user }}-data.mount"
@@ -363,7 +334,6 @@
         path: "{{ item }}"
         state: absent
       loop:
-        - /etc/systemd/system/home-linuxbrew.mount
         - "/etc/systemd/system/home-{{ primary_user }}-.scratch.mount"
         - "/etc/systemd/system/home-{{ primary_user }}-.var.mount"
         - "/etc/systemd/system/home-{{ primary_user }}-data.mount"

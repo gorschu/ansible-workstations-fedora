@@ -10,7 +10,7 @@ nix_installer_releases: https://github.com/DeterminateSystems/nix-installer/rele
 nix_installer_url: "{{ nix_installer_releases }}/{{ nix_installer_version }}/nix-installer-x86_64-linux"
 nix_installer_checksum: sha256:3feff37da1ddc2b08c814706b7e595aca661639a42b96643c7011a08fb3c376c
 
-# The store lives in its own subvolume on the data disk, like Homebrew: kept
+# The store lives in its own subvolume on the data disk: kept
 # across reinstalls and outside the data snapshots.
 nix_mountpoint: /nix
 nix_data_top_mountpoint: /mnt/btrfs_data

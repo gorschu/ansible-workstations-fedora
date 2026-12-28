@@ -49,12 +49,6 @@ storage_btrfs_scratch_subvolume: scratch
 storage_btrfs_scratch_mountpoint: "{{ primary_user_home }}/.scratch"
 storage_btrfs_scratch_mount_options: "subvol={{ storage_btrfs_scratch_subvolume }},compress=zstd:3,relatime"
 
-# Homebrew subvolume: preserved across reinstalls with data part9, but separate
-# from the primary data subvolume so normal data snapshots do not include it.
-storage_btrfs_homebrew_subvolume: homebrew
-storage_btrfs_homebrew_mountpoint: /home/linuxbrew
-storage_btrfs_homebrew_mount_options: "subvol={{ storage_btrfs_homebrew_subvolume }},compress=zstd:3,relatime"
-
 # Nested subvolumes inside the primary data subvolume.
 #
 # games:           XIVLauncher/Dalamud wine prefixes and game installs.
