@@ -15,9 +15,9 @@ backup_resticprofile_runtime_max: 4h
 # Scheduled repository checks read substantial data; only start on the home LAN.
 backup_resticprofile_check_home_network: "172.29.50.0/23"
 
-# Limit each workstation backup to about 50 Mbit/s, leaving bandwidth for the
+# Limit each workstation backup to about 100 Mbit/s, leaving bandwidth for the
 # Pilon backup jobs sharing the uplink. Restic expects KiB/s.
-backup_resticprofile_limit_upload: 6144
+backup_resticprofile_limit_upload: 12288
 
 # Fedora carries restic and apprise, but not resticprofile. Install the upstream
 # no-self-update binary so upgrades remain controlled by these pinned values.
