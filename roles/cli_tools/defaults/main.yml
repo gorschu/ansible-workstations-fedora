@@ -2,7 +2,7 @@
 cli_tools_state: present
 
 # Fedora-native command line tools intentionally kept system-wide. Interactive
-# user workflow tools belong in chezmoi Homebrew Brewfiles.
+# user workflow tools belong in the Home Manager modules in chezmoi.
 cli_tools_packages:
   - ImageMagick
   - tmux

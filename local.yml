@@ -12,7 +12,7 @@
   # Phase tags for new installs:
   #   phase0 - rotate dummy installer credentials using bootstrap.vault.yml
   #   phase1 - base + storage boot contract only; reboot after this on fresh installs
-  #   phase2 - post-reboot storage mounts, backup, Homebrew, Nix, 1Password, hardware basics
+  #   phase2 - post-reboot storage mounts, backup, Nix, 1Password, hardware basics
   #   phase3 - system services, RPM Fusion, networking, printing, backups, virtualization
   #   phase4 - multimedia, KDE extras, workstation CLI tools, and selected desktop applications
   roles:
@@ -24,8 +24,6 @@
       tags: [storage, btrfs, data]
     - role: backup_btrbk
       tags: [btrbk, storage, backup, phase2]
-    - role: homebrew
-      tags: [homebrew, brew, phase2]
     - role: nix
       tags: [nix, phase2]
     - role: onepassword

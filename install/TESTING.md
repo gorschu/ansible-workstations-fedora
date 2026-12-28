@@ -85,8 +85,7 @@ The Python tests use fake hypervisor tools and temporary sentinel disks. They
 check the helper's lifecycle behavior, not a boot or actual partition handling.
 Rendering writes ignored seed artifacts but does not install a system.
 
-If a tool is missing from PATH, check the configured Homebrew bin directory
-before installing it. If `yq` resolves to an unconfigured mise shim, select an
+If a tool is missing from PATH, check `~/.nix-profile/bin` before installing it. If `yq` resolves to an unconfigured mise shim, select an
 already installed version with `mise exec yq@<installed-version> -- <command>`
 or put that installation's directory on PATH for the command. The helper
 intentionally uses system libvirt tools with
@@ -199,7 +198,7 @@ Provision the storage baseline from the host:
 ansible-playbook -i inventory/vm.yml --limit fedora-kde-test -K --tags phase1 local.yml
 # Reboot and unlock the guest, then:
 ansible-playbook -i inventory/vm.yml --limit fedora-kde-test -K \
-  --tags phase2 --skip-tags btrbk,homebrew,onepassword,notebook local.yml
+  --tags phase2 --skip-tags btrbk,onepassword,notebook local.yml
 ```
 
 The second command deliberately tests storage mounting without the other

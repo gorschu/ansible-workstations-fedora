@@ -1,6 +1,7 @@
 ---
 dev_tools_state: present
 
-dev_tools_packages: []
+dev_tools_packages:
+  - "@development-tools"
 
 dev_tools_extra_packages: []
