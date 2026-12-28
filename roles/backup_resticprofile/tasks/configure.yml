@@ -157,6 +157,36 @@
     - name: Update resticprofile config and schedules if needed
       when: backup_resticprofile_schedule_needs_update | bool
       block:
+        - name: Check whether the restic repositories exist
+          ansible.builtin.command:
+            cmd: >-
+              {{ backup_resticprofile_binary_path }}
+              --config {{ backup_resticprofile_temp_config.path }}
+              --name workstation-{{ item }} cat config
+            chdir: /
+          loop: "{{ backup_resticprofile_backend_names }}"
+          register: backup_resticprofile_repository
+          changed_when: false
+          # restic exits with 10 when there is no repository
+          failed_when: >-
+            backup_resticprofile_repository.rc != 0
+            and 'exit status 10' not in
+            backup_resticprofile_repository.stdout ~ backup_resticprofile_repository.stderr
+
+        # The timers can fire together, so they must not create it themselves
+        - name: Create missing restic repositories
+          ansible.builtin.command:
+            cmd: >-
+              {{ backup_resticprofile_binary_path }}
+              --config {{ backup_resticprofile_temp_config.path }}
+              --name workstation-{{ item.item }} init
+            chdir: /
+          loop: "{{ backup_resticprofile_repository.results }}"
+          loop_control:
+            label: "{{ item.item }}"
+          when: item.rc != 0
+          changed_when: true
+
         - name: Unschedule all timers before updating config
           ansible.builtin.command:
             cmd: "{{ backup_resticprofile_binary_path }} unschedule --all"
