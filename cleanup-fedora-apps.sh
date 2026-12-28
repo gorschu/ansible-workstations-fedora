@@ -1,7 +1,8 @@
 #!/bin/bash
-# One-off: remove the Fedora versions of desktop apps that moved to Nix, with
-# their repositories and signing keys. Run once per machine as your own user,
-# then delete this script when every machine is done. Profiles are not touched.
+# One-off: remove what moved to Nix. That is the Fedora versions of desktop apps,
+# with their repositories and signing keys, and Homebrew. Run once per machine as
+# your own user, then delete this script when every machine is done. Profiles are
+# not touched.
 set -Eeuo pipefail
 
 if ((EUID == 0)); then
@@ -51,3 +52,31 @@ if rpm -q github &>/dev/null; then
   echo "==> Cleaning up github (GitHub Copilot app)"
   sudo dnf remove github
 fi
+
+# Homebrew has its own subvolume on the data disk, mounted at /home/linuxbrew.
+remove_homebrew() {
+  local subvolume=/mnt/btrfs_data/homebrew unit=/etc/systemd/system/home-linuxbrew.mount program
+
+  for program in nvim mise uv; do
+    if [[ ! -x $HOME/.nix-profile/bin/$program ]]; then
+      echo "==> Skipping Homebrew: $program is not installed with Nix"
+      return
+    fi
+  done
+
+  echo "==> Removing Homebrew"
+  if [[ -e $unit ]]; then
+    sudo systemctl disable --now home-linuxbrew.mount
+    sudo rm "$unit"
+    sudo systemctl daemon-reload
+  fi
+  if [[ -d /home/linuxbrew ]]; then
+    sudo rmdir /home/linuxbrew
+  fi
+  if sudo test -d "$subvolume"; then
+    sudo btrfs subvolume delete "$subvolume"
+  fi
+  rm -rf "$HOME/.cache/homebrew" "$HOME/.config/homebrew" "$HOME/tmp/.homebrew"
+}
+
+remove_homebrew
