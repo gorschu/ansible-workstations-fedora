@@ -37,6 +37,10 @@ Cloud
 # AI coding assistant caches
 .claude/
 .codex/
+# Claude Desktop downloads its Cowork VM and Claude Code again when missing
+.config/Claude/vm_bundles/
+.config/Claude/claude-code/
+.config/Claude/claude-code-vm/
 
 # IDE and editor caches
 .local/share/JetBrains/
