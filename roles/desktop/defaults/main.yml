@@ -6,6 +6,8 @@ desktop_general_packages:
   - kitty
 
 desktop_support_applications:
+  - adwaita-mono-fonts
+  - adwaita-sans-fonts
   - hunspell-de
   - hyphen-de
   - libreoffice-langpack-de
