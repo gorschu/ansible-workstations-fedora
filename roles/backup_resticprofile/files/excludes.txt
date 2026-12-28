@@ -44,7 +44,6 @@ Cloud
 
 # IDE and editor caches
 .local/share/JetBrains/
-.local/share/jetbrains-toolbox/
 .config/JetBrains/*/event-log-metadata/
 .config/Code/CachedData/
 .config/Code/Cache/
