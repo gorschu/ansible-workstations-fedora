@@ -240,21 +240,12 @@ integration settings. No account login or real sync configuration is required:
 
 ```bash
 ansible-playbook -i inventory/vm.yml --limit fedora-kde-test -K --tags sync_tools \
-  -e '{"sync_tools_state":"present","sync_tools_insync_state":"present"}' \
+  -e '{"sync_tools_state":"present"}' \
   local.yml
 ```
 
-Check package and metadata signatures remain enabled, the Insync repository URL uses
-the guest's Fedora release, and every configured package installs. Include this
-profile before and after the separate in-place upgrade to test URL regeneration.
-
-Insync's RPM install script only recognizes an existing repository
-by searching for `http://yum.insync.io/`. It otherwise overwrites our HTTPS
-definition and drops `repo_gpgcheck`. The role adds a comment containing that
-search string before installing Insync; the actual base URL remains HTTPS and
-uses Ansible's Fedora-version fact. Verify the file survives package installation
-and updates, then require a second role run to report `changed=0`. Recheck this
-workaround when Insync fixes its repository detection.
+Check that every configured package installs, then require a second role run to
+report `changed=0`.
 
 ## Reinstall and partition preservation
 
@@ -358,11 +349,7 @@ an old-release GRUB label at that stage is expected. Verify `/etc/os-release`
 and the running kernel after the final reboot.
 
 Do not add `--allowerasing` automatically. Resolve or explicitly review package
-removals. Ansible renders the Insync URL from its `distribution_major_version`
-fact, so the URL retains the old release during the DNF transaction. If Insync
-causes conflicts, retry the download with `--disable-repo=insync`. This disables
-the repository for that command only. Review the resulting package
-transaction. Consult the
+removals. Consult the
 [DNF5 upgrade instructions](https://dnf5.readthedocs.io/en/latest/commands/system-upgrade.8.html)
 and the target release's supported upgrade paths for future releases.
 
@@ -385,18 +372,6 @@ If the offline log says OpenPGP checks were skipped, verify that signature
 checks succeeded in the preceding download/test stage
 ([upstream explanation](https://github.com/rpm-software-management/dnf5/issues/2206)).
 Retain that log and keep signature checks enabled.
-
-On machines with Insync enabled, rerun the sync tools role after the
-first boot into the new release. For example, from the control machine:
-
-```bash
-./run-playbook.sh -i inventory/ssh.yml --limit HOSTNAME --tags sync_tools
-```
-
-Replace `HOSTNAME` with the upgraded workstation's inventory name. Ansible will
-gather the new Fedora version and rewrite the Insync repository URL. Then refresh
-and upgrade the sync packages on that machine. The default VM profile disables
-Insync, so enable it for this test.
 
 ## Desktop and hardware checks
 

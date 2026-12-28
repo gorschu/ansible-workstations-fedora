@@ -8,18 +8,3 @@ sync_tools_packages:
   - syncthing
 
 sync_tools_extra_packages: []
-
-sync_tools_insync_state: present
-
-sync_tools_insync_repo_name: insync
-sync_tools_insync_repo_file: insync
-sync_tools_insync_repo_description: Insync
-sync_tools_insync_repo_baseurl: "https://yum.insync.io/fedora/{{ ansible_facts['distribution_major_version'] }}/"
-sync_tools_insync_repo_gpgkey: https://d2t3ff60b2tol4.cloudfront.net/repomd.xml.key
-sync_tools_insync_repo_metadata_expire: 120m
-
-sync_tools_insync_packages:
-  - insync
-  - insync-dolphin-kde6
-
-sync_tools_insync_extra_packages: []
