@@ -19,3 +19,6 @@ virtualization_incus_state: present
 
 # filesystems
 backup_btrbk_state: present
+
+# packages
+nix_state: present

@@ -25,3 +25,6 @@ storage_btrfs_extra_nested_subvolumes:
 
 base_extra_packages:
   - unrar
+
+# packages
+nix_state: present
