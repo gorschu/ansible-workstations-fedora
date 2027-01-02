@@ -5,13 +5,46 @@
       - niri_state in ['present', 'absent']
     fail_msg: "niri_state must be either 'present' or 'absent'"
 
-- name: Install Niri session packages
+- name: Import the stable Niri COPR signing key
   when: niri_state == 'present'
   become: true
-  ansible.builtin.dnf:
-    name: "{{ niri_packages }}"
+  ansible.builtin.rpm_key:
+    key: "{{ niri_copr_url }}/pubkey.gpg"
+    fingerprint: "{{ niri_copr_fingerprint }}"
     state: present
-    install_weak_deps: false
+
+- name: Manage the stable Niri COPR
+  become: true
+  ansible.builtin.yum_repository:
+    name: yalter-niri
+    description: Niri stable releases by YaLTeR
+    baseurl: "{{ niri_copr_url }}/fedora-$releasever-$basearch/"
+    includepkgs: [niri]
+    enabled: true
+    gpgcheck: true
+    state: "{{ niri_state }}"
+  register: niri_copr
+
+- name: Install the Niri session
+  when:
+    - niri_state == 'present'
+    # A new repository is unavailable to DNF during a check run.
+    - not (ansible_check_mode and niri_copr.changed)
+  become: true
+  block:
+    - name: Install Niri session packages
+      ansible.builtin.dnf:
+        name: "{{ niri_packages }}"
+        state: present
+        install_weak_deps: false
+
+    - name: Keep only the compositor on the latest stable release
+      ansible.builtin.dnf:
+        name: niri
+        state: latest
+        update_only: true
+        best: true
+        install_weak_deps: false
 
 - name: Remove the optional Niri session
   when: niri_state == 'absent'

@@ -2,12 +2,17 @@
 # Optional Niri session. Hosts must opt in explicitly.
 niri_state: absent
 
+# The shared offscreen-fps rule requires Niri 26.12.
+niri_min_version: "26.12"
+niri_copr_url: https://download.copr.fedorainfracloud.org/results/yalter/niri
+niri_copr_fingerprint: "8705 3F2E A1AE F5E0 F680 4E6D FF6D 94F4 EBCA 512F"
+
 # Keep this explicit: weak dependencies must not choose the shell, launcher,
 # locker, portal, or desktop integration for us.
 # Noctalia's gnome-keyring recommendation is intentionally omitted: KDE's
 # ksecretd supplies org.freedesktop.secrets, with pam-kwallet for login unlock.
 niri_packages:
-  - niri
+  - "niri >= {{ niri_min_version }}"
   - kanshi
   - noctalia
   - xdg-desktop-portal-gnome
